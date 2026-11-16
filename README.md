@@ -1,21 +1,21 @@
-# Egypt Real Wages vs Inflation Analysis (2000-2025)
+# Egypt Real Wages 2020–2024: Quarterly Analysis by Economic Activity & Gender
 
 [![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://python.org)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-orange.svg)](https://jupyter.org)
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive-3F4F75.svg)](https://plotly.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Portfolio Project (Data Template)** — Framework for quantifying purchasing power erosion in Egypt using World Bank macro data and CAPMAS wage statistics.
+> **Portfolio Project (Data Template)** — Framework for quantifying purchasing power erosion in Egypt (2020 Q1 – 2024 Q4) using quarterly CAPMAS wage data by economic activity and gender, with monthly CPI from CBE/CAPMAS converted to quarterly averages.
 > 
-> ⚠️ **Current wage data is SAMPLE/placeholder** — Replace `data/raw/capmas_wages.csv` with official CAPMAS bulletins before drawing conclusions.
+> ⚠️ **Current wage/CPI data is SAMPLE/placeholder** — Replace `data/raw/capmas_wages_quarterly.xlsx` and `data/raw/cbe_cpi_monthly.xlsx` with official data before drawing conclusions.
 
 ---
 
 ## 🎯 Key Finding (with Sample Data)
 
-> **Using placeholder data**: Nominal wages grew ~262% since 2015, but real wages (inflation-adjusted) only improved ~56%. The purchasing power gap is ~-57% — inflation eroded ~57% of nominal gains.
+> **Using placeholder data**: The analysis framework tracks real wages across ~20 quarters, broken down by 21 economic activities and gender (Male/Female/Total).
 > 
-> **With real CAPMAS data**: Expect different results. Official 2023 wage growth was 16.8% (4,284 → 5,005 EGP/month). Real wages likely declined post-2016 float and during 2022-2023 inflation spike.
+> **With real data**: Expect to see sharp real wage erosion during 2022-2023 inflation crisis, with sectoral variation (construction, tourism, manufacturing most affected) and gender disparities. The 2022-2023 period saw headline inflation peak above 30%.
 
 ---
 
@@ -28,13 +28,14 @@
 
 > **To view interactive dashboard**: Download `egypt_wages_dashboard_standalone.html` and open in browser. For web deployment, enable GitHub Pages on the repo.
 
-### Dashboard Panels (Chart 1-4)
+### Dashboard Panels (Chart 1-5)
 | Chart | Title | Insight |
 |-------|-------|---------|
-| **1** | Nominal vs Real Wages | Divergence shows inflation erosion |
-| **2** | Inflation vs Real Wage Growth | Dual axis: bars=inflation, line=real growth |
-| **3** | Cumulative Change Since 2015 | Nominal +% vs Real +% |
-| **4** | Purchasing Power Gap | Red=loss, Green=gain |
+| **1** | Nominal vs Real Wages (Total) | Divergence shows inflation erosion |
+| **2** | Real Wage by Economic Activity | Top 8 sectors: cumulative % change since 2020 Q1 |
+| **3** | Real Wages by Gender & Gender Gap | Dual axis: lines=real wages, bars=gender gap % |
+| **4** | Purchasing Power Gap by Sector (Heatmap) | Red=erosion, Blue=gain, by quarter & sector |
+| **5** | CPI Trend (Rebased) | Quarterly CPI, 2020 Q1 = 100 |
 
 ---
 
@@ -48,22 +49,27 @@ cd egypt-real-wages-vs-inflation
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. REPLACE SAMPLE DATA WITH OFFICIAL CAPMAS DATA
-#    Edit data/raw/capmas_wages.csv with real average monthly wages (EGP)
+# 3. REPLACE SAMPLE DATA WITH OFFICIAL DATA
+#    Edit data/raw/capmas_wages_quarterly.xlsx with real quarterly wages by activity & gender
+#    Edit data/raw/cbe_cpi_monthly.xlsx with real monthly CPI from CBE/CAPMAS
 
 # 4. Open notebook
 jupyter lab notebooks/01_analysis.ipynb
 
-# 5. Run all cells (Cell 7 fetches live World Bank data)
+# 5. Run all cells
 ```
 
 ### Data Setup
 The notebook uses:
-- **World Bank API** (auto-fetched): inflation, GDP/capita, unemployment, CPI
-- **CAPMAS wages** (`data/raw/capmas_wages.csv`) — **REPLACE with official data**
-- **CBE inflation** (`data/raw/cbe_inflation.xlsx`) — optional template
+- **CAPMAS Quarterly Wages** (`data/raw/capmas_wages_quarterly.xlsx`) — **REPLACE with official data**
+  - Columns: year, quarter, economic_activity, gender, avg_monthly_wage_egp
+  - Coverage: 2020 Q1 – 2024 Q4, ~21 activities × 3 genders = ~63 series
+- **CBE Monthly CPI** (`data/raw/cbe_cpi_monthly.xlsx`) — **REPLACE with official data**
+  - Columns: year, month, cpi_index
+  - Converted to quarterly average in notebook
+- **Base Quarter**: 2020 Q1 = 100 (CPI rebased)
 
-> **Critical**: Replace `data/raw/capmas_wages.csv` with official CAPMAS bulletin data before running for real analysis.
+> **Critical**: Replace both data files with official data before running for real analysis.
 
 ---
 
@@ -77,10 +83,10 @@ egypt-real-wages-vs-inflation/
 ├── LICENSE
 ├── data/
 │   ├── raw/                     ← Original unmodified data
-│   │   ├── capmas_wages.csv     ← REPLACE with official CAPMAS data
-│   │   └── cbe_inflation.xlsx   ← Optional CBE template
+│   │   ├── capmas_wages_quarterly.xlsx  ← REPLACE with official CAPMAS quarterly data
+│   │   └── cbe_cpi_monthly.xlsx         ← REPLACE with official CBE monthly CPI
 │   ├── processed/               ← Cleaned data (auto-generated)
-│   │   └── egypt_real_wages_analysis.csv
+│   │   └── egypt_real_wages_quarterly_analysis.csv
 │   └── README.md                ← Sources, licenses, lineage
 ├── notebooks/
 │   └── 01_analysis.ipynb        ← Complete analysis (9 steps)
@@ -99,13 +105,13 @@ egypt-real-wages-vs-inflation/
 
 | Step | Description |
 |------|-------------|
-| **1** | Define objective: purchasing power erosion 2000-2025 |
-| **2** | Collect: WB API + local CAPMAS/CBE templates |
-| **3** | Clean & prepare: merge, CPI reconstruction, real wage calc |
-| **4** | Explore: summary stats, data quality checks |
-| **5** | Analyze: erosion periods, correlation matrix |
+| **1** | Define objective: purchasing power erosion 2020-2024 by sector & gender |
+| **2** | Collect: CAPMAS quarterly wages + CBE monthly CPI |
+| **3** | Clean & prepare: CPI monthly→quarterly average, rebase to 2020 Q1=100, merge, compute real wages |
+| **4** | Explore: summary stats, data quality, annual average verification vs CAPMAS bulletins |
+| **5** | Analyze: sectoral performance (worst/best), gender gap, trough & recovery timing |
 | **6** | Interpret: key insights generation |
-| **7** | Visualize: 4 individual Plotly charts |
+| **7** | Visualize: 5 individual Plotly charts |
 | **8** | Export: CSV, dashboard (HTML + PDF), individual charts |
 | **9** | Summary & documentation |
 
@@ -115,18 +121,20 @@ egypt-real-wages-vs-inflation/
 
 | Metric | Expected Range (Post-Real-Data) |
 |--------|----------------------------------|
-| Real Wage Change (2015 base) | Likely negative post-2016 |
-| Nominal Wage Change (2015 base) | ~200-300% |
+| Real Wage Change (2020 Q1 base) | Negative (erosion), especially 2022-2023 |
+| Nominal Wage Change (2020 Q1 base) | Positive ~50-100% |
 | Purchasing Power Gap | Negative (erosion) |
-| Average Annual Inflation | 9-12% |
-| Peak Inflation | 25%+ (2023) |
+| Peak Headline Inflation (YoY) | 30%+ (2022-2023) |
+| Worst Sector (real wage) | Construction, Accommodation, Manufacturing |
+| Best Sector (real wage) | Financial, ICT, Public Admin |
+| Gender Gap (real wage) | Male > Female, likely widening |
 
-### Known Erosion Periods (from literature)
+### Known Crisis Periods
 | Period | Driver | Expected Impact |
 |--------|--------|-----------------|
-| 2016-2017 | Currency float | Sharp real wage decline |
-| 2020 | COVID-19 | Temporary disruption |
-| 2022-2023 | Global inflation + local factors | Severe erosion |
+| 2022 Q1-Q4 | Ukraine war, global inflation | Sharp real wage decline |
+| 2023 Q1-Q4 | Currency devaluation, local inflation | Severe erosion, peak inflation |
+| 2024 | Tight monetary policy, moderating inflation | Gradual recovery |
 
 ---
 
@@ -134,9 +142,9 @@ egypt-real-wages-vs-inflation/
 
 | Category | Tools |
 |----------|-------|
-| **Data** | pandas, numpy, wbgapi |
-| **Viz** | plotly.graph_objects, plotly.subplots |
-| **Export** | HTML, PDF, CSV |
+| **Data** | pandas, numpy |
+| **Viz** | plotly.graph_objects, plotly.subplots, plotly.express |
+| **Export** | HTML, PDF, CSV, Excel |
 
 ---
 
@@ -144,18 +152,20 @@ egypt-real-wages-vs-inflation/
 
 | Item | Status |
 |------|--------|
-| `data/raw/capmas_wages.csv` | **SAMPLE DATA** — replace with official CAPMAS bulletins |
-| `data/raw/cbe_inflation.xlsx` | Template — optional |
-| World Bank API | Auto-fetched at runtime (inflation, GDP, unemployment) |
+| `data/raw/capmas_wages_quarterly.xlsx` | **SAMPLE DATA** — replace with official CAPMAS quarterly bulletins |
+| `data/raw/cbe_cpi_monthly.xlsx` | **SAMPLE DATA** — replace with official CBE monthly CPI |
+| CPI Base | 2020 Q1 = 100 (consistent across series) |
+| Coverage | Formal enterprises only (excludes informal sector ~60%) |
+| Sample | Composition may vary quarter to quarter |
 
 ### Limitations (to address with real data)
 | Limitation | Mitigation |
 |------------|------------|
-| National averages hide sectoral variation | Add sector-level CAPMAS data |
-| Informal sector (~60%) not captured | Supplement with HIECS household surveys |
-| CPI reconstructed from WB inflation | Validate against official CBE CPI |
-| Single base year (2015) | Implement chain-linking for longer horizons |
-| Data only to 2023 | Extend to 2024-2025 when available |
+| Formal sector only | Supplement with HIECS household surveys for informal |
+| Sample composition varies | Note in methodology; use consistent definitions |
+| CPI monthly→quarterly average | Validate against CAPMAS published quarterly CPI |
+| Single base quarter (2020 Q1) | Could implement chain-linking for robustness |
+| Economic activity granularity | Some sectors may have small sample sizes |
 
 ---
 
@@ -164,9 +174,9 @@ egypt-real-wages-vs-inflation/
 MIT License — see [LICENSE](LICENSE)
 
 **Data Sources**:
-- World Bank: CC BY 4.0
-- CAPMAS: Public statistics (verify current terms)
-- CBE: Public statistics (verify current terms)
+- CAPMAS: Public statistics (verify current terms) — Quarterly Wage Bulletin
+- CBE: Public statistics (verify current terms) — Monthly CPI / Inflation Section
+- CAPMAS: Public statistics — Monthly CPI (Headline)
 
 ---
 
@@ -174,18 +184,20 @@ MIT License — see [LICENSE](LICENSE)
 
 - [Full Project Report](reports/project_report.md)
 - [Data Documentation](data/README.md)
-- [World Bank Data Catalog](https://datacatalog.worldbank.org/)
 - [CAPMAS Official Statistics](https://www.capmas.gov.eg/)
+- [CBE Economic Research](https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/default.aspx)
+- [ILOSTAT - Wage Statistics](https://ilostat.ilo.org/)
 
 ---
 
 ## 📝 To-Do for Production Use
 
-- [ ] Replace `data/raw/capmas_wages.csv` with official CAPMAS annual bulletin data (2000-2025)
-- [ ] Add 2024-2025 wage data when published
-- [ ] Validate CPI against CBE official series
-- [ ] Extend analysis to 2025
+- [ ] Replace `data/raw/capmas_wages_quarterly.xlsx` with official CAPMAS quarterly bulletin data (2020 Q1 – 2024 Q4)
+- [ ] Replace `data/raw/cbe_cpi_monthly.xlsx` with official CBE monthly CPI data (Jan 2020 – Dec 2024)
+- [ ] Verify annual averages align with CAPMAS bulletins: 2022=4,284, 2023=5,005, 2024=6,336 EGP
+- [ ] Confirm CPI base year consistency (2020 Q1 = 100 for entire series)
 - [ ] Add sectoral breakdown if data available
+- [ ] Extend to 2025 when data published
 
 ---
 
