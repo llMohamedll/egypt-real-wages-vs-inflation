@@ -90,7 +90,6 @@ The dashboard below provides an interactive exploration of all metrics:
 
 **📊 [Open Dashboard (Standalone)](outputs/egypt_wages_dashboard_standalone.html)** *(~14 KB, offline-capable)*
 
-**📱 [Open Dashboard (CDN)](outputs/egypt_wages_dashboard.html)** *(smaller, requires internet)*
 
 ### Dashboard Panels
 
@@ -110,7 +109,6 @@ The dashboard below provides an interactive exploration of all metrics:
 | File | Description | Size |
 |------|-------------|------|
 | `data/processed/egypt_real_wages_analysis.csv` | Cleaned dataset with all derived metrics | ~4 KB |
-| `outputs/egypt_wages_dashboard.html` | Interactive HTML dashboard (CDN) | ~14 KB |
 | `outputs/egypt_wages_dashboard_standalone.html` | Self-contained HTML (offline) | ~14 KB |
 | `outputs/egypt_wages_dashboard.pdf` | Static PDF export | ~120 KB |
 | `outputs/chart*.png` | Individual chart PNGs | ~200-300 KB each |
@@ -177,7 +175,6 @@ egypt-real-wages-vs-inflation/
 │   └── 01_analysis.ipynb
 ├── outputs/
 │   ├── egypt_real_wages_analysis.csv
-│   ├── egypt_wages_dashboard.html
 │   ├── egypt_wages_dashboard_standalone.html
 │   ├── egypt_wages_dashboard.pdf
 │   └── chart*.png
