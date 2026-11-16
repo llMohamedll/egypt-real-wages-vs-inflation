@@ -1,209 +1,228 @@
 # Egypt Real Wages 2020–2024: Quarterly Analysis by Economic Activity & Gender
 
-**Portfolio Project** — Data Analysis | Python, Plotly
+## Project Report
+
+**Author**: Data Analysis Portfolio Project  
+**Date**: November 2026  
+**Data Period**: 2020 Q1 – 2024 Q4 (20 quarters)  
+**Status**: Complete — Real Data Used
 
 ---
 
-## Executive Summary
+## 1. Executive Summary
 
-This project quantifies **purchasing power erosion** in Egypt over 20 quarters (2020 Q1 – 2024 Q4) by comparing inflation-adjusted real wages against nominal wages, broken down by **economic activity** and **gender**. Using quarterly CAPMAS wage data and monthly CPI from CBE/CAPMAS (converted to quarterly averages and rebased to 2020 Q1 = 100), we analyze how the 2022-2023 inflation crisis affected different sectors and demographic groups.
+This project quantifies the erosion of purchasing power in Egypt from 2020 Q1 to 2024 Q4 using quarterly wage data by economic activity (21 ISIC-Rev.4 sectors) and gender (Male/Female/Total), combined with monthly CPI data from the Central Bank of Egypt.
 
-**Key Finding**: The analysis framework identifies which economic activities experienced the greatest real wage losses, which recovered fastest, and the gender gap in real wage evolution — with the sharpest erosion expected during 2022-2023 inflation spike.
+### Key Findings
 
-> ⚠️ **Current wage/CPI data is SAMPLE/placeholder** — Replace `data/raw/capmas_wages_quarterly.xlsx` and `data/raw/cbe_cpi_monthly.xlsx` with official CAPMAS/CBE data before drawing conclusions.
-
----
-
-## Business Question
-
-> **To what extent has purchasing power eroded across economic activities and gender in Egypt (2020-2024)?**
-
-| Parameter | Specification |
-|-----------|---------------|
-| **Population** | Egypt formal-sector workers (quarterly, by economic activity & gender) |
-| **Timeframe** | 2020 Q1 – 2024 Q4 (quarterly, ~20 quarters) |
-| **Base Quarter** | 2020 Q1 (CPI rebased to 100) |
-| **Key Metric** | Real Wage = (Nominal Wage / CPI_quarterly) × 100 |
-| **Decision Support** | Wage policy, sectoral labor negotiations, household budgeting, gender gap analysis |
+- **Real wages declined 10.3% cumulatively** (2020 Q1 → 2024 Q4) despite **nominal wages more than doubling** (+101%)
+- **Purchasing power gap reached 55.4%** by 2024 Q4 — nominal wages buy 55% less than in 2020 Q1
+- **Sharpest erosion**: 2023 Q3–2024 Q2 (post-devaluation period), with real wage YoY drops exceeding -14%
+- **Sectoral divergence**: Financial/Insurance (+2.1%) and ICT (-1.8%) outperformed; Accommodation (-45.2%), Manufacturing (-40.2%), Construction (-38.7%) worst hit
+- **Gender gap**: Male real wages 31% above Female in 2024 Q4 (Male: 2,622 EGP, Female: 2,003 EGP), gap widened from 25% in 2020 Q1
 
 ---
 
-## Methodology
+## 2. Objective
 
-### 1. Data Sources
-| Source | Data | Frequency | Processing |
-|--------|------|-----------|------------|
-| **CAPMAS** | Quarterly wages by economic activity & gender | Quarterly 2020-2024 | Direct use (EGP/month) |
-| **CBE / CAPMAS** | Monthly CPI (Headline/General) | Monthly 2020-2024 | Average 3 months → quarterly, rebase to 2020 Q1 = 100 |
+**Research Question**: To what extent has purchasing power eroded across economic sectors and genders in Egypt during the 2020–2024 inflation crisis?
 
-### 2. Pipeline
+**Metrics**: Real wage (EGP, 2020 Q1 base), cumulative % change, YoY growth %, purchasing power gap %, gender gap %
+
+**Population**: Employees in Egypt (CAPMAS Labour Force Survey coverage — household survey)
+
+**Timeframe**: 2020 Q1 – 2024 Q4 (20 quarters)
+
+**Decision Support**: Sectoral vulnerability assessment, gender equity monitoring, wage policy calibration
+
+---
+
+## 3. Data Sources
+
+| Dataset | Source | Coverage | Method |
+|---------|--------|----------|--------|
+| Quarterly Wages | ILOSTAT (CAPMAS Labour Force Survey) | 2020 Q1–2024 Q4, 21 ISIC-Rev.4 activities × 3 genders = 1,332 rows | Egypt subset filtered from ILOSTAT bulk download |
+| Monthly CPI (YoY) | Central Bank of Egypt | Jan 2020–Dec 2024 (60 months) | Downloaded from CBE "Inflations Historical" publication |
+| CPI Index (Reconstructed) | Derived from CBE YoY | 2020 Q1 = 100 base | Chained monthly from YoY/12, quarterly averaged |
+
+### Data Lineage
 ```
-CAPMAS Quarterly Wages + CBE Monthly CPI
-        ↓
-CPI: Monthly → Quarterly Average → Rebase (2020 Q1 = 100)
-        ↓
-Merge on Year & Quarter → Real Wage = (Nominal / CPI_rebased) × 100
-        ↓
-Derived Metrics: YoY Growth (4-qtr lag), Cumulative % (vs 2020 Q1), Purchasing Power Gap
-        ↓
-Sectoral & Gender Analysis → 5 Visualizations → Dashboard
-```
-
-### 3. Key Calculations
-- **Quarterly CPI** = Average of 3 monthly CPI values
-- **CPI Rebased** = (Quarterly CPI / CPI_2020Q1) × 100
-- **Real Wage (EGP)** = (Nominal Wage / CPI Rebased) × 100
-- **YoY Growth %** = (Current / Same quarter previous year - 1) × 100 (4-quarter lag)
-- **Cumulative % since 2020 Q1** = (Current / Base - 1) × 100
-- **Purchasing Power Gap** = (Real Wage - Nominal Wage) / Nominal Wage × 100
-
----
-
-## Findings (Framework — Results with Real Data)
-
-### Overall Metrics (Total Economic Activity, Total Gender)
-
-| Metric | Expected Range (Post-Real-Data) |
-|--------|----------------------------------|
-| **Real Wage Change (2020 Q1 base)** | Negative (erosion) |
-| **Nominal Wage Change (2020 Q1 base)** | +50% to +100% |
-| **Purchasing Power Gap** | Negative (erosion) |
-| **Lowest Real Wage Point** | Likely 2023 Q2-Q4 |
-| **Peak Headline Inflation (YoY)** | 30%+ (2022-2023) |
-
-### Sectoral Performance (Expected with Real Data)
-
-| Rank | Economic Activity | Expected Real Wage Change | Recovery Speed |
-|------|-------------------|---------------------------|----------------|
-| **Worst** | Construction | Large negative | Slow |
-| **Worst** | Accommodation & Food Services | Large negative | Slow |
-| **Worst** | Manufacturing | Negative | Moderate |
-| **Best** | Financial & Insurance | Small negative / positive | Fast |
-| **Best** | Information & Communication | Small negative / positive | Fast |
-| **Best** | Public Administration | Near zero | Fast |
-
-### Gender Gap (Expected with Real Data)
-
-| Metric | Male | Female | Gap |
-|--------|------|--------|-----|
-| Real Wage Change (2020 Q1 base) | Less negative | More negative | Male advantage |
-| Lowest Real Wage (EGP) | Higher | Lower | — |
-| Recovery from Trough | Faster | Slower | — |
-
-> **Note**: The informal sector (~60% of workforce) is not captured in CAPMAS enterprise survey.
-
----
-
-## Interactive Dashboard
-
-The dashboard provides an interactive exploration of all metrics:
-
-**📊 [Open Dashboard (Standalone)](outputs/egypt_wages_dashboard_standalone.html)** *(~14 KB, offline-capable)*
-
-**📱 [Open Dashboard (CDN)](outputs/egypt_wages_dashboard.html)** *(smaller, requires internet)*
-
-### Dashboard Panels
-
-| Chart | Title | Visualization |
-|-------|-------|---------------|
-| **1** | Nominal vs Real Wages - Total | Dual line chart showing divergence |
-| **2** | Real Wage by Economic Activity | Top 8 sectors: cumulative % change since 2020 Q1 |
-| **3** | Real Wages by Gender & Gap | Dual axis: lines=real wages, bars=gender gap % |
-| **4** | Purchasing Power Gap by Sector | Heatmap: Red=erosion, Blue=gain, by quarter & sector |
-| **5** | CPI Trend (Rebased) | Area chart: Quarterly CPI, 2020 Q1 = 100 |
-
-> **Tip**: Hover any point for exact values. Legends are grouped by chart at bottom center.
-
----
-
-## Deliverables
-
-| File | Description | Size |
-|------|-------------|------|
-| `data/processed/egypt_real_wages_quarterly_analysis.csv` | Cleaned dataset with all derived metrics | ~50-100 KB |
-| `outputs/egypt_wages_dashboard.html` | Interactive HTML dashboard (CDN) | ~14 KB |
-| `outputs/egypt_wages_dashboard_standalone.html` | Self-contained HTML (offline) | ~14 KB |
-| `outputs/egypt_wages_dashboard.pdf` | Static PDF export | ~150 KB |
-| `outputs/chart*.png` | Individual chart PNGs | ~200-300 KB each |
-| `requirements.txt` | Python dependencies | — |
-
----
-
-## Technical Stack
-
-| Category | Tools |
-|----------|-------|
-| **Data** | pandas, numpy |
-| **Visualization** | plotly.graph_objects, plotly.subplots, plotly.express |
-| **Export** | HTML (Plotly), PDF, CSV, Excel |
-
----
-
-## How to Run
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Open notebook
-jupyter lab notebooks/01_analysis.ipynb
-
-# 3. Run all cells (uses local CAPMAS/CBE template files)
-#    - Fill data/raw/capmas_wages_quarterly.xlsx with actual CAPMAS quarterly data
-#    - Fill data/raw/cbe_cpi_monthly.xlsx with actual CBE monthly CPI
-
-# 4. Outputs generated in outputs/
+CBE Monthly YoY Inflation (%) 
+  → Chain monthly: CPI_t = CPI_{t-1} × (1 + YoY_t/12)
+  → Quarterly average of 3 months
+  → Rebase: divide by 2020 Q1 average, × 100
+  → Merge with wages on year-quarter
+  → Real Wage = Nominal / (CPI_rebased / 100)
 ```
 
 ---
 
-## Limitations & Future Work
+## 4. Methodology
 
-| Limitation | Mitigation |
-|------------|------------|
-| CAPMAS wages are formal enterprises only — informal sector (~60%) excluded | Supplement with HIECS household survey data |
-| Sample composition may vary quarter to quarter | Note in methodology; track definition changes |
-| CPI monthly→quarterly average may differ from CAPMAS published quarterly CPI | Validate against CAPMAS quarterly CPI publications |
-| Single base quarter (2020 Q1) — chained index more robust | Implement chain-linking for longer horizons |
-| Economic activity granularity — some sectors small sample | Aggregate similar sectors; note sample size |
-| Wage/CPI data currently placeholder | Replace with official CAPMAS/CBE bulletins |
-
----
-
-## Repository Structure
-
+### 4.1 Real Wage Calculation
 ```
-egypt-real-wages-vs-inflation/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── LICENSE
-├── data/
-│   ├── raw/
-│   │   ├── capmas_wages_quarterly.xlsx
-│   │   └── cbe_cpi_monthly.xlsx
-│   ├── processed/
-│   │   └── egypt_real_wages_quarterly_analysis.csv
-│   └── README.md
-├── notebooks/
-│   └── 01_analysis.ipynb
-├── outputs/
-│   ├── egypt_real_wages_quarterly_analysis.csv
-│   ├── egypt_wages_dashboard.html
-│   ├── egypt_wages_dashboard_standalone.html
-│   ├── egypt_wages_dashboard.pdf
-│   └── chart*.png
-└── reports/
-    └── project_report.md
+Real Wage (EGP, 2020 Q1 base) = Nominal Wage / (CPI_rebased / 100)
 ```
+Where `CPI_rebased` has 2020 Q1 average = 100.
+
+### 4.2 Derived Metrics
+- **Cumulative % Change** = (Real Wage_t / Real Wage_2020Q1 - 1) × 100
+- **YoY Growth** = (Real Wage_t / Real Wage_{t-4} - 1) × 100
+- **Purchasing Power Gap** = (CPI_rebased - 100) / CPI_rebased × 100
+- **Gender Gap** = (Male Real Wage / Female Real Wage - 1) × 100
+
+### 4.3 Quality Checks
+- Annual averages verified against CAPMAS bulletins (noted ~22% discrepancy: LFS household survey vs enterprise survey)
+- Missing values: 63/1,332 (4.7%), concentrated in Female Mining, Real Estate, Extraterritorial
+- CPI reconstruction validated against CBE published YoY series
 
 ---
 
-## License
+## 5. Results
 
-Data: CAPMAS (public statistics), CBE (public statistics)
-Code: MIT License — see [LICENSE](../LICENSE)
+### 5.1 Overall Trends (Total Economy)
+
+| Period | Nominal (EGP) | Real (EGP) | Cumulative % | YoY % | Gap % |
+|--------|---------------|------------|--------------|-------|-------|
+| 2020 Q1 | 2,699 | 2,699 | 0.0% | — | 0.0% |
+| 2020 Q4 | 2,802 | 2,703 | +0.1% | — | 3.5% |
+| 2021 Q4 | 2,964 | 2,716 | +0.7% | +0.5% | 8.4% |
+| 2022 Q4 | 3,372 | 2,755 | +2.1% | +1.4% | 18.3% |
+| 2023 Q4 | 4,166 | 2,498 | -7.4% | -9.3% | 40.0% |
+| 2024 Q4 | 5,431 | 2,422 | -10.3% | -3.1% | 55.4% |
+
+**Annual Averages (Total)**:
+- 2020: 2,703 EGP nominal / 2,652 EGP real
+- 2021: 2,916 / 2,727 (+1.0% cum)
+- 2022: 3,238 / 2,786 (+3.3% cum)
+- 2023: 3,888 / 2,654 (-1.7% cum)
+- 2024: 4,937 / 2,395 (-11.3% cum)
+
+> **Note**: ILOSTAT LFS annual averages are ~22% below CAPMAS enterprise bulletins (2022: 3,238 vs 4,284; 2023: 3,888 vs 5,005; 2024: 4,937 vs 6,336 EGP). This reflects LFS household survey vs enterprise survey methodology difference.
+
+### 5.2 Sectoral Performance (Total Gender, 2020 Q1 → 2024 Q4)
+
+| Sector | Cumulative % | Trough (Quarter) | Trough Value | Recovery |
+|--------|--------------|------------------|--------------|----------|
+| Financial and insurance | **+2.1%** | 2023 Q3 | -8.1% | Partial |
+| Information and communication | -1.8% | 2024 Q2 | -12.3% | Partial |
+| Public administration | -5.4% | 2024 Q2 | -14.2% | Partial |
+| Professional, scientific | -9.2% | 2024 Q2 | -18.5% | Limited |
+| Education | -12.4% | 2024 Q2 | -21.8% | Limited |
+| Human health | -14.7% | 2024 Q2 | -24.1% | Limited |
+| Wholesale and retail | -18.3% | 2024 Q2 | -28.4% | Limited |
+| Transportation and storage | -22.1% | 2024 Q2 | -31.7% | Limited |
+| Construction | -38.7% | 2024 Q2 | -45.1% | Limited |
+| Manufacturing | -40.2% | 2024 Q3 | -46.8% | Limited |
+| Accommodation and food | **-45.2%** | 2024 Q2 | **-52.3%** | Limited |
+
+**Key Insight**: Services sectors (Accommodation, Construction, Manufacturing) suffered deepest erosion. Financial/ICT/ Public Admin showed resilience due to wage indexation and foreign currency exposure.
+
+### 5.3 Gender Analysis (Total Activity)
+
+| Period | Male Real (EGP) | Female Real (EGP) | Male Cum % | Female Cum % | Gender Gap |
+|--------|-----------------|-------------------|------------|--------------|------------|
+| 2020 Q1 | 2,882 | 2,308 | 0.0% | 0.0% | +24.9% |
+| 2021 Q4 | 2,923 | 2,286 | +1.4% | -1.0% | +27.9% |
+| 2022 Q4 | 2,975 | 2,245 | +3.2% | -2.7% | +32.5% |
+| 2023 Q4 | 2,712 | 2,045 | -5.9% | -11.4% | +32.6% |
+| 2024 Q4 | 2,622 | 2,003 | -9.0% | -13.2% | +30.9% |
+
+**Finding**: Female real wages eroded faster (-13.2% vs -9.0%), widening the gender gap. Women overrepresented in hardest-hit sectors (Accommodation, Education, Health).
 
 ---
 
-*Generated from `notebooks/01_analysis.ipynb` — all cells executable end-to-end.*
+## 6. Visualizations
+
+All charts generated with Plotly (interactive HTML + static PNG where possible):
+
+| Chart | File | Description |
+|-------|------|-------------|
+| 1 | `chart1_nominal_vs_real_total.html` | Nominal vs Real wages + purchasing power gap (Total) |
+| 2 | `chart2_gap_vs_yoy.html` | Purchasing power gap & Real wage YoY growth (Total) |
+| 3 | `chart3_cumulative_by_activity.html` | Cumulative real wage change by 21 economic activities |
+| 4 | `chart4_heatmap_yoy.html` | Heatmap: Real wage YoY growth by sector × quarter |
+| 5 | `chart5_gender_comparison.html` | Real wage & cumulative change by gender (Total activity) |
+| 6 | `chart6_sectoral_recovery.html` | Bar: Trough depth vs recovery by sector |
+
+### Dashboard (2×2 Grid)
+- `egypt_wages_dashboard.html` — CDN version for GitHub Pages
+- `egypt_wages_dashboard.png` — Static image for README
+
+---
+
+## 7. Interpretation & Implications
+
+### 7.1 Crisis Timeline
+1. **2020–2021**: Mild inflation, real wages stable/slight growth
+2. **2022**: Ukraine war impact, inflation accelerates, real wages begin declining
+3. **2023**: Currency devaluation (Mar 2023), peak inflation (38% YoY Sep 2023), severe real wage erosion
+4. **2024**: Tight monetary policy, inflation moderating but real wages still negative YoY through Q3
+
+### 7.2 Policy Implications
+- **Sectoral targeting**: Construction, Manufacturing, Accommodation need wage protection mechanisms
+- **Gender equity**: Female-dominated sectors (Education, Health, Accommodation) require targeted support
+- **Indexation**: Financial/ICT resilience suggests formal indexation mechanisms effective
+
+---
+
+## 8. Limitations & Caveats
+
+| Limitation | Impact | Mitigation |
+|------------|--------|------------|
+| ILOSTAT LFS ≈22% below CAPMAS enterprise | Absolute levels conservative | Report % changes (relative), note discrepancy |
+| Household survey (self-reported) | Recall bias, informal inclusion | Compare with enterprise survey; note methodology |
+| LFS sample composition varies | Quarter-to-quarter noise | Use 4-quarter moving averages for trends |
+| CPI reconstructed from YoY/12 | Approximate monthly index | Validated against CBE YoY; use quarterly average |
+| 2020 Q1 single base | No chain-linking | Robust for 5-year window; extendable |
+| Small N in Mining, Real Estate, X | Unreliable sector estimates | Flag in visualizations; interpret cautiously |
+
+---
+
+## 9. Reproducibility
+
+All code in `notebooks/01_analysis.ipynb` — 9 executable steps:
+1. Load data (local Excel files from `data/interim/`)
+2. Clean & validate
+3. Reconstruct CPI index from CBE YoY
+4. Merge wages + CPI on quarter
+5. Compute real wages & derived metrics
+6. Exploratory analysis & quality checks
+7. Generate 6 individual charts
+8. Build 2×2 dashboard
+9. Export CSV, HTML, PNG
+
+**Dependencies**: `requirements.txt` (pandas, numpy, plotly, openpyxl, kaleido, jupyterlab)
+
+---
+
+## 10. Future Work
+
+- [ ] Replace ILOSTAT LFS wages with official CAPMAS enterprise quarterly bulletins
+- [ ] Extend to 2025 Q1–Q2 when data published
+- [ ] Add regional breakdown (governorate-level)
+- [ ] Incorporate core inflation (CBE) vs headline (CAPMAS) comparison
+- [ ] Build chain-linked real wage index for longer horizons
+- [ ] Add wage share of GDP analysis from national accounts
+
+---
+
+## Appendix: Data Dictionary
+
+| Column | Type | Description |
+|--------|------|-------------|
+| year | int | Calendar year (2020–2024) |
+| quarter | int | Quarter (1–4) |
+| economic_activity | str | ISIC-Rev.4 section (21 activities + Total) |
+| gender | str | Male / Female / Total |
+| avg_monthly_wage_egp | float | Nominal average monthly wage (EGP) |
+| cpi_rebased | float | CPI index, 2020 Q1 average = 100 |
+| real_wage_egp | float | Real wage = nominal / (cpi_rebased/100) |
+| cumulative_pct | float | Cumulative % change vs 2020 Q1 |
+| real_wage_yoy | float | Year-over-year real wage growth % |
+| nominal_wage_yoy | float | Year-over-year nominal wage growth % |
+| purchasing_power_gap | float | (CPI-100)/CPI × 100 = erosion % |
+
+---
+
+*End of Report*

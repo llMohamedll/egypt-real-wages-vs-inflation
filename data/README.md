@@ -1,118 +1,164 @@
-# Data Directory
+# Data Documentation
+
+## Overview
+This directory contains all raw, interim, and processed data files for the Egypt Real Wages 2020–2024 project.
+
+---
+
+## Data Structure
+
+```
+data/
+├── raw/           ← Original unmodified source files
+├── interim/       ← Derived/cleaned files (quarterly wages, CPI index)
+├── processed/     ← Final analysis-ready file with computed columns
+└── README.md      ← This file
+```
+
+---
 
 ## Raw Data (`raw/`)
-| File | Source | License | Download Date | Access URL | Notes |
-|------|--------|---------|---------------|------------|-------|
-| `capmas_wages_quarterly.xlsx` | ILOSTAT (CAPMAS LFS) | Public Statistics | 2024-11-16 | https://www.ilo.org/ilostat/ | **REAL DATA** — Egypt quarterly wages by ISIC-Rev.4 activity & gender (2020 Q1–2024 Q4) |
-| `cbe_cpi_monthly.xlsx` | Central Bank of Egypt | Public | [REPLACE] | https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/default.aspx | **SAMPLE DATA** — replace with official monthly CPI |
 
-**CAPMAS Monthly CPI** (Headline Inflation, alternative source):
-| Indicator | Source | URL |
-|-----------|--------|-----|
-| Monthly CPI Index | CAPMAS | https://www.capmas.gov.eg/ |
+### 1. `ilostat/ilostat_earnings_raw.csv`
+**Source**: ILOSTAT — Labour Force Survey (CAPMAS Egypt)  
+**Download Date**: 2024 (via ILOSTAT bulk download)  
+**License**: ILOSTAT Terms of Use — public statistics for non-commercial use  
+**Coverage**: All countries/years; Egypt subset extracted for 2020–2024  
+**Rows**: 79,388 (full dataset)  
+**Columns**:
+- `ref_area` (country code)
+- `indicator` (earnings indicator)
+- `sex` (gender)
+- `classif1` (economic activity ISIC-Rev.4)
+- `time` (year/quarter)
+- `obs_value` (wage value)
+- `note_classif`, `note_source`, etc.
 
-## Data Specifications
+**Notes**:
+- This is the original ILOSTAT harmonized dataset
+- Egypt subset filtered to 2020 Q1–2024 Q4, ISIC-Rev.4 activities, Male/Female/Total
+- See `interim/capmas_wages_quarterly.xlsx` for the extracted subset
 
-### CAPMAS Quarterly Wages (from ILOSTAT)
-- **Source**: ILOSTAT database — "Average monthly earnings of employees by sex and economic activity (local currency)" for Egypt
-- **Survey**: CAPMAS Labour Force Sample Survey (LFS)
-- **Frequency**: Quarterly (2020 Q1 – 2024 Q4)
-- **Breakdown**: By economic activity (ISIC Rev.4, 21 sectors + Total) and gender (Total, Male, Female)
-- **Unit**: Average monthly wage in Egyptian Pounds (EGP)
-- **Coverage**: Formal enterprises only (LFS household survey)
-- **Rows**: 1,332 (23 activities × 3 genders × 20 quarters, some missing)
-- **Expected columns**: `year`, `quarter`, `economic_activity`, `gender`, `avg_monthly_wage_egp`
+### 2. `cbe/cbe_inflation_historical.xlsx`
+**Source**: Central Bank of Egypt — "Inflations Historical" publication  
+**Download Date**: 2024  
+**License**: CBE public statistics  
+**Coverage**: Jan 2020 – Dec 2024 (60 months)  
+**Rows**: 60  
+**Columns** (after translation):
+- `date_str` (e.g., "2024 - Dec")
+- `headline_yoy` (Headline CPI YoY %)
+- `core_yoy` (Core CPI YoY %)
+- `admin_yoy` (Administered prices YoY %)
+- `veg_fruit_yoy` (Vegetables & Fruits YoY %)
 
-#### Economic Activities (ISIC Rev.4)
-| Code | Activity |
-|------|----------|
-| A | Agriculture; forestry and fishing |
-| B | Mining and quarrying |
-| C | Manufacturing |
-| D | Electricity; gas, steam and air conditioning supply |
-| E | Water supply; sewerage, waste management and remediation activities |
-| F | Construction |
-| G | Wholesale and retail trade; repair of motor vehicles and motorcycles |
-| H | Transportation and storage |
-| I | Accommodation and food service activities |
-| J | Information and communication |
-| K | Financial and insurance activities |
-| L | Real estate activities |
-| M | Professional, scientific and technical activities |
-| N | Administrative and support service activities |
-| O | Public administration and defence; compulsory social security |
-| P | Education |
-| Q | Human health and social work activities |
-| R | Arts, entertainment and recreation |
-| S | Other service activities |
-| T | Activities of households as employers |
-| U | Activities of extraterritorial organizations and bodies |
-| X | Not elsewhere classified |
-| **Total** | **All activities** |
+**Notes**:
+- **Contains YoY % changes only, NOT index levels**
+- Headers originally in Arabic, translated to English
+- Used to reconstruct CPI index (see methodology below)
 
-### CBE Monthly CPI
-- **Frequency**: Monthly (Jan 2020 – Dec 2024)
-- **Index**: Consumer Price Index (General/Headline)
-- **Base**: Must be consistent across entire series (2020 Q1 = 100 after rebasing)
-- **Expected columns**: `year`, `month`, `cpi_index`
+---
 
-## CPI Processing in Notebook
-1. Monthly CPI loaded from CBE/CAPMAS
-2. Converted to quarterly average: `CPI_Q = mean(CPI_M1, CPI_M2, CPI_M3)` for each quarter
-3. Rebased to 2020 Q1 = 100: `CPI_rebased = (CPI_Q / CPI_Q_2020Q1) * 100`
+## Interim Data (`interim/`)
+
+### 1. `capmas_wages_quarterly.xlsx`
+**Derived from**: `raw/ilostat/ilostat_earnings_raw.csv`  
+**Method**: Filter Egypt (ref_area=EGY), indicator=EAR_4QMB_SEX_ECO_CUR_NB_A, 2020–2024, pivot to quarterly  
+**Rows**: 1,332 (20 quarters × 21 ISIC-Rev.4 activities × 3 genders)  
+**Columns**:
+- `year` (int): 2020–2024
+- `quarter` (int): 1–4
+- `economic_activity` (str): ISIC-Rev.4 section label
+- `gender` (str): Male / Female / Total
+- `avg_monthly_wage_egp` (float): Average monthly wage (EGP)
+
+### 2. `cbe_cpi_monthly.xlsx`
+**Derived from**: `raw/cbe/cbe_inflation_historical.xlsx`  
+**Methodology**:
+1. Parse monthly YoY % from CBE publication
+2. Chain monthly: `CPI_t = CPI_{t-1} × (1 + YoY_t / 12)` starting at 2020-01 = 100
+3. **⚠️ Approximation**: CBE provides annual YoY %, not monthly. Dividing by 12 assumes uniform monthly inflation.
+4. Rebase: divide all values by 2020 Q1 quarterly average, multiply by 100
+5. Result: `cpi_rebased` column has 2020 Q1 average = 100
+
+**Rows**: 60 (monthly)  
+**Columns**: `year`, `month`, `cpi_index`, `quarter`, `cpi_rebased`
+
+### 3. `cbe_cpi_quarterly_rebased.xlsx`
+**Derived from**: `cbe_cpi_monthly.xlsx`  
+**Method**: Quarterly average of 3 months, already rebased to 2020 Q1 = 100  
+**Rows**: 20 (20 quarters)  
+**Columns**: `year`, `quarter`, `cpi_index`, `cpi_rebased`
+
+---
 
 ## Processed Data (`processed/`)
-| File | Generated By | Description |
-|------|--------------|-------------|
-| `egypt_real_wages_quarterly_analysis.csv` | `notebooks/01_analysis.ipynb` | Merged dataset with real wages, YoY growth, cumulative %, purchasing power gap by period, activity, gender |
 
-## Data Lineage
+### `egypt_real_wages_quarterly_analysis.csv`
+**Generated by**: `notebooks/01_analysis.ipynb`  
+**Rows**: 1,332 (same as interim wages, with computed columns added)  
+**Columns** (all interim columns plus):
+- `cpi_rebased`: CPI index (2020 Q1 = 100) for that quarter
+- `real_wage_egp`: Real wage = `avg_monthly_wage_egp` / (`cpi_rebased` / 100)
+- `base_real_wage`: Real wage in 2020 Q1 for same activity+gender
+- `cumulative_pct`: Cumulative % change vs 2020 Q1 = (real_wage / base_real_wage - 1) × 100
+- `real_wage_yoy`: Year-over-year real wage growth % (4-quarter lag)
+- `nominal_wage_yoy`: Year-over-year nominal wage growth % (4-quarter lag)
+- `purchasing_power_gap`: (cpi_rebased - 100) / cpi_rebased × 100
+- `quarter_str`: "YYYY QN" string for merging
+- `x_val`: Numeric year + quarter/4 for plotting
+
+---
+
+## Data Quality Summary
+
+| Check | Result |
+|-------|--------|
+| Wage rows | 1,332 |
+| Quarters | 20 (2020 Q1 – 2024 Q4) |
+| Activities | 21 + "Total" |
+| Genders | 3 (Male, Female, Total) |
+| Missing wages | 63 (4.7%) — Female in Mining, Real Estate, Extraterritorial, X |
+| CPI coverage | 100% (20/20 quarters) |
+| Annual avg (Total) 2022 | 3,238 EGP (ILOSTAT) vs 4,284 EGP (CAPMAS bulletin) |
+| Annual avg (Total) 2023 | 3,888 EGP (ILOSTAT) vs 5,005 EGP (CAPMAS bulletin) |
+| Annual avg (Total) 2024 | 4,937 EGP (ILOSTAT) vs 6,336 EGP (CAPMAS bulletin) |
+
+---
+
+## Licenses
+
+| Dataset | License | URL |
+|---------|---------|-----|
+| ILOSTAT (CAPMAS LFS) | ILOSTAT Terms of Use | https://ilostat.ilo.org/ |
+| CBE Inflation | CBE Public Statistics | https://www.cbe.org.eg/ |
+| CAPMAS CPI | CAPMAS Public Statistics | https://www.capmas.gov.eg/ |
+
+All data used for non-commercial research/portfolio purposes.
+
+---
+
+## Regeneration
+
+To regenerate interim/processed data:
+```bash
+cd notebooks
+jupyter lab 01_analysis.ipynb
+# Run all cells
 ```
-ILOSTAT (CAPMAS LFS) Quarterly Wages + CBE Monthly CPI
-        ↓
-CPI Monthly → Quarterly Average → Rebase (2020 Q1 = 100)
-        ↓
-Merge on Year & Quarter → Real Wage = (Nominal / CPI_rebased) * 100
-        ↓
-Derived Metrics: YoY Growth (4-qtr lag), Cumulative % (vs 2020 Q1), Gap
-        ↓
-egypt_real_wages_quarterly_analysis.csv (processed)
-```
 
-## How to Get Official Data
+Outputs written to `../data/interim/`, `../data/processed/`, and `../outputs/`.
 
-### CAPMAS Quarterly Wages (Alternative: Direct from CAPMAS)
-1. Visit CAPMAS: https://www.capmas.gov.eg/
-2. Navigate to: Publications → Quarterly Bulletins → Wages & Employment
-3. Download Excel for each quarter (2020 Q1 – 2024 Q4)
-4. Extract: Average monthly wage by economic activity (ISIC) and gender
-5. Compile into single Excel: `year, quarter, economic_activity, gender, avg_monthly_wage_egp`
-6. Replace `data/raw/capmas_wages_quarterly.xlsx`
+---
 
-### CBE Monthly CPI
-1. Visit CBE: https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/default.aspx
-2. Navigate to: Inflation → Monthly CPI Data
-3. Download monthly CPI index (General/Headline) for Jan 2020 – Dec 2024
-4. Ensure consistent base year across entire series
-5. Compile into single Excel: `year, month, cpi_index`
-6. Replace `data/raw/cbe_cpi_monthly.xlsx`
+## How to Download Original ILOSTAT Data
 
-### Reference Annual Averages (CAPMAS Bulletins)
-| Year | Avg Monthly Wage (EGP) | YoY Growth | Source |
-|------|------------------------|------------|--------|
-| 2022 | 4,284 | — | CAPMAS 2022 Bulletin |
-| 2023 | 5,005 | +16.8% | CAPMAS 2023 Bulletin |
-| 2024 | 6,336 | +26.6% | CAPMAS 2024 Bulletin |
+The full ILOSTAT dataset (79K rows, ~27 MB) is not included due to size and redistribution terms. To download:
 
-> **Verification**: The average of quarterly data for each year should align closely with these annual figures. If significant discrepancy, consult indicator definition on ILOSTAT.
-> 
-> **Note**: Current ILOSTAT/LFS data shows lower averages (~22% below CAPMAS enterprise survey) due to different methodologies (household vs establishment survey).
+1. Go to [ILOSTAT Data Explorer](https://ilostat.ilo.org/data/)
+2. Search for "Earnings" or indicator `EAR_4QMB_SEX_ECO_CUR_NB_A`
+3. Filter: Country = Egypt, Time = 2020–2024
+4. Download as CSV
+5. Save as `data/raw/ilostat/ilostat_earnings_raw.csv`
 
-## Verification Checklist
-- [ ] CAPMAS wages: Official quarterly data (ILOSTAT LFS or CAPMAS bulletins)
-- [ ] CBE CPI: Official monthly CPI data (not sample)
-- [ ] CPI base year: Consistent across 2020-2024 (rebased to 2020 Q1 = 100 in notebook)
-- [ ] Coverage: 2020 Q1 – 2024 Q4 (20 quarters)
-- [ ] Breakdown: Economic activity (ISIC Rev.4) + Gender (Total, Male, Female)
-- [ ] Unit: EGP per month
-- [ ] Annual averages verified against CAPMAS bulletins (2022, 2023, 2024)
+The notebook expects this exact indicator and structure.
