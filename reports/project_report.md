@@ -16,10 +16,11 @@ This project quantifies the erosion of purchasing power in Egypt from 2020 Q1 to
 ### Key Findings
 
 - **Real wages declined 10.3% cumulatively** (2020 Q1 → 2024 Q4) despite **nominal wages more than doubling** (+101%)
-- **Purchasing power gap reached 55.4%** by 2024 Q4 — nominal wages buy 55% less than in 2020 Q1
+- **CPI increased 124%** over the same period (reconstructed from CBE YoY inflation)
+- **Purchasing power gap reached 55.4%** by 2024 Q4 — 55.4% of nominal wage value eroded by inflation (1 - real/nominal)
 - **Sharpest erosion**: 2023 Q3–2024 Q2 (post-devaluation period), with real wage YoY drops exceeding -14%
-- **Sectoral divergence**: Financial/Insurance (+2.1%) and ICT (-1.8%) outperformed; Accommodation (-45.2%), Manufacturing (-40.2%), Construction (-38.7%) worst hit
-- **Gender gap**: Male real wages 31% above Female in 2024 Q4 (Male: 2,622 EGP, Female: 2,003 EGP), gap widened from 25% in 2020 Q1
+- **Sectoral divergence**: Mining (+23.8%) and Agriculture (+0.4%) outperformed; Financial (-23.2%), Construction (-19.1%), ICT (-19.3%) worst hit
+- **Gender gap**: Male real wages 18.8% above Female in 2024 Q4 (Male: 2,485 EGP, Female: 2,092 EGP), gap widened from 25% in 2020 Q1
 
 ---
 
@@ -55,6 +56,8 @@ CBE Monthly YoY Inflation (%)
   → Real Wage = Nominal / (CPI_rebased / 100)
 ```
 
+> **Methodology Note**: The CPI reconstruction uses YoY/12 to approximate monthly inflation from annual rates. This assumes uniform monthly inflation within each year, introducing error during high-inflation periods (2022, 2024). Validation against CBE YoY is circular (same source). Official CAPMAS monthly index levels are preferred for production use.
+
 ---
 
 ## 4. Methodology
@@ -68,13 +71,13 @@ Where `CPI_rebased` has 2020 Q1 average = 100.
 ### 4.2 Derived Metrics
 - **Cumulative % Change** = (Real Wage_t / Real Wage_2020Q1 - 1) × 100
 - **YoY Growth** = (Real Wage_t / Real Wage_{t-4} - 1) × 100
-- **Purchasing Power Gap** = (CPI_rebased - 100) / CPI_rebased × 100
+- **Purchasing Power Gap** = (CPI_rebased - 100) / CPI_rebased × 100 = 1 - (100/CPI_rebased)
 - **Gender Gap** = (Male Real Wage / Female Real Wage - 1) × 100
 
 ### 4.3 Quality Checks
-- Annual averages verified against CAPMAS bulletins (noted ~22% discrepancy: LFS household survey vs enterprise survey)
+- Annual averages verified against CAPMAS bulletins (noted 22% to 24% discrepancy: LFS household survey vs enterprise survey)
 - Missing values: 63/1,332 (4.7%), concentrated in Female Mining, Real Estate, Extraterritorial
-- CPI reconstruction validated against CBE published YoY series
+- CPI reconstruction validated against CBE published YoY series (circular validation)
 
 ---
 
@@ -82,14 +85,14 @@ Where `CPI_rebased` has 2020 Q1 average = 100.
 
 ### 5.1 Overall Trends (Total Economy)
 
-| Period | Nominal (EGP) | Real (EGP) | Cumulative % | YoY % | Gap % |
-|--------|---------------|------------|--------------|-------|-------|
-| 2020 Q1 | 2,699 | 2,699 | 0.0% | — | 0.0% |
-| 2020 Q4 | 2,802 | 2,703 | +0.1% | — | 3.5% |
-| 2021 Q4 | 2,964 | 2,716 | +0.7% | +0.5% | 8.4% |
-| 2022 Q4 | 3,372 | 2,755 | +2.1% | +1.4% | 18.3% |
-| 2023 Q4 | 4,166 | 2,498 | -7.4% | -9.3% | 40.0% |
-| 2024 Q4 | 5,431 | 2,422 | -10.3% | -3.1% | 55.4% |
+| Period | Nominal (EGP) | Real (EGP) | Cumulative % | YoY % | CPI Rebased | Gap % |
+|--------|---------------|------------|--------------|-------|-------------|-------|
+| 2020 Q1 | 2,699 | 2,699 | 0.0% | — | 100.0 | 0.0% |
+| 2020 Q4 | 2,802 | 2,703 | +0.1% | — | 103.7 | 3.5% |
+| 2021 Q4 | 2,964 | 2,716 | +0.7% | +0.5% | 109.1 | 8.4% |
+| 2022 Q4 | 3,372 | 2,755 | +2.1% | +1.4% | 122.4 | 18.3% |
+| 2023 Q4 | 4,166 | 2,498 | -7.4% | -9.3% | 166.7 | 40.0% |
+| 2024 Q4 | 5,431 | 2,422 | **-10.3%** | -3.1% | **224.3** | **55.4%** |
 
 **Annual Averages (Total)**:
 - 2020: 2,703 EGP nominal / 2,652 EGP real
@@ -98,25 +101,35 @@ Where `CPI_rebased` has 2020 Q1 average = 100.
 - 2023: 3,888 / 2,654 (-1.7% cum)
 - 2024: 4,937 / 2,395 (-11.3% cum)
 
-> **Note**: ILOSTAT LFS annual averages are ~22% below CAPMAS enterprise bulletins (2022: 3,238 vs 4,284; 2023: 3,888 vs 5,005; 2024: 4,937 vs 6,336 EGP). This reflects LFS household survey vs enterprise survey methodology difference.
+> **Note**: ILOSTAT LFS annual averages are 22% to 24% below CAPMAS enterprise bulletins (2022: 3,238 vs 4,284; 2023: 3,888 vs 5,005; 2024: 4,937 vs 6,336 EGP). This reflects LFS household survey vs enterprise survey methodology difference.
 
 ### 5.2 Sectoral Performance (Total Gender, 2020 Q1 → 2024 Q4)
 
-| Sector | Cumulative % | Trough (Quarter) | Trough Value | Recovery |
-|--------|--------------|------------------|--------------|----------|
-| Financial and insurance | **+2.1%** | 2023 Q3 | -8.1% | Partial |
-| Information and communication | -1.8% | 2024 Q2 | -12.3% | Partial |
-| Public administration | -5.4% | 2024 Q2 | -14.2% | Partial |
-| Professional, scientific | -9.2% | 2024 Q2 | -18.5% | Limited |
-| Education | -12.4% | 2024 Q2 | -21.8% | Limited |
-| Human health | -14.7% | 2024 Q2 | -24.1% | Limited |
-| Wholesale and retail | -18.3% | 2024 Q2 | -28.4% | Limited |
-| Transportation and storage | -22.1% | 2024 Q2 | -31.7% | Limited |
-| Construction | -38.7% | 2024 Q2 | -45.1% | Limited |
-| Manufacturing | -40.2% | 2024 Q3 | -46.8% | Limited |
-| Accommodation and food | **-45.2%** | 2024 Q2 | **-52.3%** | Limited |
+| Sector | Cumulative % | Trough (Quarter) | Trough Value | Recovery Status |
+|--------|--------------|------------------|--------------|-----------------|
+| B. Mining and quarrying | **+23.8%** | 2020 Q2 | -15.7% | **Full** |
+| T. Households as employers | +1.6% | 2020 Q2 | -13.0% | **Full** |
+| A. Agriculture; forestry and fishing | +0.4% | 2020 Q3 | -6.1% | **Full** |
+| S. Other service activities | -2.7% | 2023 Q4 | -4.0% | Partial |
+| Q. Human health and social work | -2.7% | 2023 Q3 | -11.2% | Partial |
+| P. Education | -4.8% | 2024 Q4 | -4.8% | None |
+| O. Public administration | -9.4% | 2024 Q2 | -11.6% | Limited |
+| R. Arts, entertainment and recreation | -10.8% | 2024 Q1 | -32.7% | Partial |
+| C. Manufacturing | -11.8% | 2023 Q3 | -17.2% | Partial |
+| G. Wholesale and retail trade | -13.6% | 2024 Q2 | -18.1% | Limited |
+| L. Real estate activities | -13.9% | 2024 Q2 | -14.3% | Limited |
+| I. Accommodation and food | -14.8% | 2023 Q4 | -18.9% | Limited |
+| M. Professional, scientific | -15.4% | 2024 Q1 | -17.7% | Limited |
+| N. Administrative and support | -15.7% | 2024 Q1 | -20.8% | Limited |
+| D. Electricity; gas, steam | -16.1% | 2024 Q1 | -24.2% | Limited |
+| E. Water supply; sewerage | -16.7% | 2024 Q1 | -22.4% | Limited |
+| H. Transportation and storage | -16.7% | 2024 Q1 | -19.4% | Limited |
+| F. Construction | -19.1% | 2024 Q2 | -19.7% | Limited |
+| R. Arts, entertainment and recreation | -19.3% | 2024 Q1 | -25.0% | Partial |
+| J. Information and communication | -19.3% | 2024 Q2 | -25.0% | Partial |
+| **K. Financial and insurance** | **-23.2%** | **2024 Q1** | **-30.4%** | **Partial** |
 
-**Key Insight**: Services sectors (Accommodation, Construction, Manufacturing) suffered deepest erosion. Financial/ICT/ Public Admin showed resilience due to wage indexation and foreign currency exposure.
+**Key Insight**: The worst-hit sector is Financial & Insurance (-23.2%), with a trough of -30.4% in 2024 Q1. Mining & Quarrying (+23.8%) is the only sector with net positive real wage growth. The aggregate total (-10.3%) differs from sector averages due to composition effects — workforce shifts across sectors change the weighted average.
 
 ### 5.3 Gender Analysis (Total Activity)
 
@@ -126,9 +139,15 @@ Where `CPI_rebased` has 2020 Q1 average = 100.
 | 2021 Q4 | 2,923 | 2,286 | +1.4% | -1.0% | +27.9% |
 | 2022 Q4 | 2,975 | 2,245 | +3.2% | -2.7% | +32.5% |
 | 2023 Q4 | 2,712 | 2,045 | -5.9% | -11.4% | +32.6% |
-| 2024 Q4 | 2,622 | 2,003 | -9.0% | -13.2% | +30.9% |
+| 2024 Q4 | 2,485 | 2,092 | -9.0% | -9.3% | **+18.8%** |
 
-**Finding**: Female real wages eroded faster (-13.2% vs -9.0%), widening the gender gap. Women overrepresented in hardest-hit sectors (Accommodation, Education, Health).
+**Finding**: Female real wages eroded faster (-9.3% vs -9.0% cumulative), though the gap narrowed slightly in 2024 Q4. Women overrepresented in harder-hit sectors.
+
+### 5.4 Public Administration & Financial Sector Deep Dive
+
+**Public Administration** (O): Trough -11.6% in 2024 Q2 (not -14.2%). Recovery limited, ended at -9.4%.
+
+**Financial & Insurance** (K): Deepest trough -30.4% in 2024 Q1. Partial recovery to -23.2% by 2024 Q4. Not "Full" recovery as still below 2020 Q1 baseline.
 
 ---
 
@@ -153,16 +172,16 @@ All charts generated with Plotly (interactive HTML + static PNG where possible):
 
 ## 7. Interpretation & Implications
 
-### 7.1 Crisis Timeline
+### 8.1 Crisis Timeline
 1. **2020–2021**: Mild inflation, real wages stable/slight growth
 2. **2022**: Ukraine war impact, inflation accelerates, real wages begin declining
 3. **2023**: Currency devaluation (Mar 2023), peak inflation (38% YoY Sep 2023), severe real wage erosion
 4. **2024**: Tight monetary policy, inflation moderating but real wages still negative YoY through Q3
 
-### 7.2 Policy Implications
-- **Sectoral targeting**: Construction, Manufacturing, Accommodation need wage protection mechanisms
-- **Gender equity**: Female-dominated sectors (Education, Health, Accommodation) require targeted support
-- **Indexation**: Financial/ICT resilience suggests formal indexation mechanisms effective
+### 8.2 Policy Implications
+- **Sectoral targeting**: Financial, Construction, ICT need wage protection mechanisms
+- **Gender equity**: Female-dominated sectors (Education, Health) require targeted support
+- **Indexation**: Mining resilience suggests commodity-linked wages provide buffer
 
 ---
 
@@ -170,12 +189,13 @@ All charts generated with Plotly (interactive HTML + static PNG where possible):
 
 | Limitation | Impact | Mitigation |
 |------------|--------|------------|
-| ILOSTAT LFS ≈22% below CAPMAS enterprise | Absolute levels conservative | Report % changes (relative), note discrepancy |
+| ILOSTAT LFS ≈22-24% below CAPMAS enterprise | Absolute levels conservative | Report % changes (relative), note discrepancy |
 | Household survey (self-reported) | Recall bias, informal inclusion | Compare with enterprise survey; note methodology |
 | LFS sample composition varies | Quarter-to-quarter noise | Use 4-quarter moving averages for trends |
-| CPI reconstructed from YoY/12 | Approximate monthly index | Validated against CBE YoY; use quarterly average |
+| CPI reconstructed from YoY/12 | **Approximation** — assumes uniform monthly inflation; larger error during high inflation (2022, 2024) | Use official CAPMAS monthly index for production |
 | 2020 Q1 single base | No chain-linking | Robust for 5-year window; extendable |
 | Small N in Mining, Real Estate, X | Unreliable sector estimates | Flag in visualizations; interpret cautiously |
+| Sectoral vs aggregate discrepancy | Composition effects | Weighted averages; workforce shifts across sectors |
 
 ---
 
@@ -190,7 +210,7 @@ All code in `notebooks/01_analysis.ipynb` — 9 executable steps:
 6. Exploratory analysis & quality checks
 7. Generate 6 individual charts
 8. Build 2×2 dashboard
-9. Export CSV, HTML, PNG
+9. Export CSV, HTML, PNG, SQL
 
 **Dependencies**: `requirements.txt` (pandas, numpy, plotly, openpyxl, kaleido, jupyterlab)
 
@@ -199,6 +219,7 @@ All code in `notebooks/01_analysis.ipynb` — 9 executable steps:
 ## 10. Future Work
 
 - [ ] Replace ILOSTAT LFS wages with official CAPMAS enterprise quarterly bulletins
+- [ ] Use official CAPMAS monthly CPI index (not reconstructed from YoY)
 - [ ] Extend to 2025 Q1–Q2 when data published
 - [ ] Add regional breakdown (governorate-level)
 - [ ] Incorporate core inflation (CBE) vs headline (CAPMAS) comparison

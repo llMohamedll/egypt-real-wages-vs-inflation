@@ -27,7 +27,7 @@ data/
 **Rows**: 79,388 (full dataset)  
 **Columns**:
 - `ref_area` (country code)
-- `indicator` (earnings indicator)
+- `indicator` (earnings indicator: EAR_4QMB_SEX_ECO_CUR_NB_A)
 - `sex` (gender)
 - `classif1` (economic activity ISIC-Rev.4)
 - `time` (year/quarter)
@@ -77,12 +77,15 @@ data/
 **Methodology**:
 1. Parse monthly YoY % from CBE publication
 2. Chain monthly: `CPI_t = CPI_{t-1} × (1 + YoY_t / 12)` starting at 2020-01 = 100
-3. **⚠️ Approximation**: CBE provides annual YoY %, not monthly. Dividing by 12 assumes uniform monthly inflation.
-4. Rebase: divide all values by 2020 Q1 quarterly average, multiply by 100
-5. Result: `cpi_rebased` column has 2020 Q1 average = 100
+3. **⚠️ Approximation**: CBE provides annual YoY %, not monthly. Dividing by 12 assumes uniform monthly inflation within each year.
+4. **Error magnitude**: Larger during high-inflation periods (2022, 2024) due to compounding effects.
+5. Rebase: divide all values by 2020 Q1 quarterly average, multiply by 100
+6. Result: `cpi_rebased` column has 2020 Q1 average = 100
 
 **Rows**: 60 (monthly)  
 **Columns**: `year`, `month`, `cpi_index`, `quarter`, `cpi_rebased`
+
+**Preferred alternative**: Official CAPMAS monthly CPI index levels (published in monthly bulletins). If available, use index_t = index_{t-12} × (1 + YoY_t/100) for exact reconstruction.
 
 ### 3. `cbe_cpi_quarterly_rebased.xlsx`
 **Derived from**: `cbe_cpi_monthly.xlsx`  
@@ -104,7 +107,7 @@ data/
 - `cumulative_pct`: Cumulative % change vs 2020 Q1 = (real_wage / base_real_wage - 1) × 100
 - `real_wage_yoy`: Year-over-year real wage growth % (4-quarter lag)
 - `nominal_wage_yoy`: Year-over-year nominal wage growth % (4-quarter lag)
-- `purchasing_power_gap`: (cpi_rebased - 100) / cpi_rebased × 100
+- `purchasing_power_gap`: (cpi_rebased - 100) / cpi_rebased × 100 = 1 - (100/cpi_rebased)
 - `quarter_str`: "YYYY QN" string for merging
 - `x_val`: Numeric year + quarter/4 for plotting
 
@@ -120,9 +123,9 @@ data/
 | Genders | 3 (Male, Female, Total) |
 | Missing wages | 63 (4.7%) — Female in Mining, Real Estate, Extraterritorial, X |
 | CPI coverage | 100% (20/20 quarters) |
-| Annual avg (Total) 2022 | 3,238 EGP (ILOSTAT) vs 4,284 EGP (CAPMAS bulletin) |
-| Annual avg (Total) 2023 | 3,888 EGP (ILOSTAT) vs 5,005 EGP (CAPMAS bulletin) |
-| Annual avg (Total) 2024 | 4,937 EGP (ILOSTAT) vs 6,336 EGP (CAPMAS bulletin) |
+| Annual avg (Total) 2022 | 3,238 EGP (ILOSTAT) vs 4,284 EGP (CAPMAS bulletin) — **24% lower** |
+| Annual avg (Total) 2023 | 3,888 EGP (ILOSTAT) vs 5,005 EGP (CAPMAS bulletin) — **22% lower** |
+| Annual avg (Total) 2024 | 4,937 EGP (ILOSTAT) vs 6,336 EGP (CAPMAS bulletin) — **22% lower** |
 
 ---
 

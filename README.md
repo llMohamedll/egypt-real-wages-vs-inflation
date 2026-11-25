@@ -5,7 +5,9 @@
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive-3F4F75.svg)](https://plotly.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Portfolio Project** — Quarterly analysis of real wages and purchasing power in Egypt (2020 Q1 – 2024 Q4) using ILOSTAT quarterly wage data (sourced from CAPMAS Labour Force Survey) by economic activity and gender, with monthly CPI from Central Bank of Egypt (CBE) converted to quarterly averages.
+> **Portfolio Project** — Quarterly analysis of real wages and purchasing power in Egypt (2020 Q1 – 2024 Q4) using ILOSTAT quarterly wage data (sourced from CAPMAS Labour Force Survey) by economic activity and gender, with monthly CPI from Central Bank of Egypt (CBE) reconstructed from YoY inflation rates. Includes interactive Plotly dashboard and SQL queries.
+
+**GitHub Pages**: https://llmohamedll.github.io/Egypt-real-wages-vs-inflation/outputs/egypt_wages_dashboard.html
 
 ---
 
@@ -13,15 +15,16 @@
 
 | Metric | Value | Context |
 |--------|-------|---------|
-| **Real Wage Change (2020 Q1 → 2024 Q4)** | **-10.3%** | Cumulative erosion despite nominal growth |
+| **Real Wage Change (2020 Q1 → 2024 Q4)** | **-10.3%** | Cumulative decline despite nominal growth |
 | **Nominal Wage Growth (2020 Q1 → 2024 Q4)** | **+101%** | 2,699 → 5,431 EGP/month |
-| **Purchasing Power Gap (2024 Q4)** | **55.4%** | Nominal wages buy 55% less than 2020 Q1 |
+| **CPI Growth (2020 Q1 → 2024 Q4)** | **+124%** | Reconstructed from CBE YoY inflation |
+| **Purchasing Power Gap (2024 Q4)** | **55.4%** | Share of nominal wage eroded by inflation (1 - real/nominal) |
 | **Peak Real Wage YoY Decline** | **-14.2%** | 2024 Q2 (post-devaluation) |
-| **Worst Sector (Cumulative)** | **Accommodation & Food** | -45.2% from 2020 Q1 |
-| **Best Sector (Cumulative)** | **Financial & Insurance** | +2.1% from 2020 Q1 |
-| **Gender Gap (Real Wage, 2024 Q4)** | **Male +31% vs Female** | Male: 2,622 EGP, Female: 2,003 EGP |
+| **Worst Sector (Cumulative)** | **Financial & Insurance** | -23.2% from 2020 Q1 |
+| **Best Sector (Cumulative)** | **Mining & Quarrying** | +23.8% from 2020 Q1 |
+| **Gender Gap (Real Wage, 2024 Q4)** | **Male +18.8% vs Female** | Male: 2,485 EGP, Female: 2,092 EGP |
 
-> **Note**: Wage data from ILOSTAT (CAPMAS Labour Force Survey) covers household survey and shows ~22% lower annual averages than CAPMAS enterprise bulletins (2022: 3,238 vs 4,284 EGP). See [Limitations](#-notes--limitations).
+> **Note**: Wage data from ILOSTAT (CAPMAS Labour Force Survey) is a household survey and shows 22% to 24% lower annual averages than CAPMAS enterprise bulletins (2022: 3,238 vs 4,284 EGP). See [Limitations](#-notes--limitations).
 
 ---
 
@@ -29,10 +32,8 @@
 
 | Format | Link | Notes |
 |--------|------|-------|
-| **Interactive (CDN)** | [`outputs/egypt_wages_dashboard.html`](outputs/egypt_wages_dashboard.html) | Requires internet for Plotly.js — deploy via GitHub Pages |
+| **Interactive (CDN)** | [`outputs/egypt_wages_dashboard.html`](outputs/egypt_wages_dashboard.html) | Requires internet for Plotly.js — deployed via GitHub Pages |
 | **Individual Charts** | [`outputs/charts/`](outputs/charts/) | 6 interactive HTML charts |
-
-> **To view interactive dashboard**: Enable GitHub Pages (Settings → Pages → Source: main branch) and visit `https://YOUR_USERNAME.github.io/egypt-real-wages-vs-inflation/outputs/egypt_wages_dashboard.html`
 
 ### Dashboard Panels (4 Charts in 2×2 Grid)
 
@@ -49,11 +50,11 @@
 
 ```bash
 # 1. Clone and enter
-git clone https://github.com/YOUR_USERNAME/egypt-real-wages-vs-inflation.git
-cd egypt-real-wages-vs-inflation
+git clone https://github.com/llMohamedll/Egypt-real-wages-vs-inflation.git
+cd Egypt-real-wages-vs-inflation
 
 # 2. Install dependencies
-pip install -r requirements.txt
+pip3 install -r requirements.txt
 
 # 3. Open notebook
 jupyter lab notebooks/01_analysis.ipynb
@@ -89,9 +90,13 @@ egypt-real-wages-vs-inflation/
 │   └── README.md                                  ← Data sources, licenses, lineage
 ├── notebooks/
 │   └── 01_analysis.ipynb                          ← Complete 9-step analysis
+├── sql/
+│   ├── sector_ranking.sql                         ← Sector performance queries
+│   ├── gender_gap.sql                             ← Gender disparity queries
+│   └── inflation_impact.sql                       ← Real wage vs inflation queries
 ├── outputs/                                       ← Auto-generated
 │   ├── egypt_wages_dashboard.html
-│   ├── egypt_wages_dashboard.png                  ← PNG for GitHub README
+│   ├── egypt_wages_dashboard.png
 │   └── charts/
 │       ├── chart1_nominal_vs_real_total.html
 │       ├── chart2_gap_vs_yoy.html
@@ -123,17 +128,19 @@ egypt-real-wages-vs-inflation/
 
 ## 📊 Sectoral Performance Summary (Total Gender, 2020 Q1 → 2024 Q4)
 
-| Rank | Economic Activity | Cumulative % Change | Trough | Recovery |
-|------|-------------------|---------------------|--------|----------|
-| 1 (Best) | Financial and insurance activities | **+2.1%** | 2023 Q3 (-8.1%) | Partial |
-| 2 | Information and communication | -1.8% | 2024 Q2 (-12.3%) | Partial |
-| 3 | Public administration and defence | -5.4% | 2024 Q2 (-14.2%) | Partial |
-| ... | ... | ... | ... | ... |
-| 19 | Construction | -38.7% | 2024 Q2 (-45.1%) | Limited |
-| 20 | Manufacturing | -40.2% | 2024 Q3 (-46.8%) | Limited |
-| 21 (Worst) | Accommodation and food service | **-45.2%** | 2024 Q2 (-52.3%) | Limited |
+| Rank | Economic Activity | Cumulative % Change | Trough (Quarter) | Trough Value | Recovery |
+|------|-------------------|---------------------|------------------|--------------|----------|
+| 1 (Best) | B. Mining and quarrying | **+23.8%** | 2020 Q2 | -15.7% | Full |
+| 2 | T. Households as employers | +1.6% | 2020 Q2 | -13.0% | Full |
+| 3 | A. Agriculture; forestry and fishing | +0.4% | 2020 Q3 | -6.1% | Full |
+| ... | ... | ... | ... | ... | ... |
+| 19 | Q. Human health and social work | -2.7% | 2024 Q3 | -11.2% | Partial |
+| 20 | P. Education | -4.8% | 2024 Q4 | -4.8% | None |
+| 21 | G. Wholesale and retail trade | -13.6% | 2024 Q2 | -18.1% | Limited |
+| 22 | C. Manufacturing | -11.8% | 2023 Q3 | -17.2% | Partial |
+| 23 (Worst) | K. Financial and insurance | **-23.2%** | 2024 Q1 | **-30.4%** | Partial |
 
-> Full sectoral details in [project report](reports/project_report.md) and chart 3.
+> **Note on sectoral vs aggregate discrepancy**: The overall total shows -10.3% cumulative change, while individual sectors range from -23.2% to +23.8%. This reflects composition effects — the "Total" is a weighted average across sectors, and workforce composition shifts (e.g., growth in lower-wage sectors) affect the aggregate differently than simple sector averages. See [Limitations](#-notes--limitations).
 
 ---
 
@@ -143,6 +150,7 @@ egypt-real-wages-vs-inflation/
 |----------|-------|
 | **Data** | pandas, numpy, openpyxl |
 | **Viz** | plotly.graph_objects, plotly.subplots |
+| **SQL** | sqlite3 (queries in `sql/`) |
 | **Export** | HTML, PNG, CSV, Excel |
 | **Environment** | Jupyter Notebook |
 
@@ -152,9 +160,9 @@ egypt-real-wages-vs-inflation/
 
 | Item | Detail |
 |------|--------|
-| **Wage Source** | ILOSTAT (CAPMAS Labour Force Survey) — household survey, self-reported wages |
+| **Wage Source** | ILOSTAT (CAPMAS Labour Force Survey) — **household survey, self-reported wages** |
 | **CPI Source** | CBE monthly Headline Inflation (YoY %), reconstructed to index, rebased 2020 Q1=100 |
-| **Annual Avg Discrepancy** | ILOSTAT LFS ~22% below CAPMAS enterprise bulletins (2022: 3,238 vs 4,284; 2023: 3,888 vs 5,005; 2024: 4,937 vs 6,336) |
+| **Annual Avg Discrepancy** | ILOSTAT LFS 22% to 24% below CAPMAS enterprise bulletins (2022: 3,238 vs 4,284; 2023: 3,888 vs 5,005; 2024: 4,937 vs 6,336 EGP) |
 | **Missing Values** | 63 rows (4.7%) — mostly Female in Mining, Real Estate, Extraterritorial, X categories |
 | **Coverage** | All sectors (formal + informal via household survey), but self-reported |
 | **Sample** | LFS sample composition may vary quarter to quarter |
@@ -164,10 +172,11 @@ egypt-real-wages-vs-inflation/
 | Limitation | Mitigation |
 |------------|------------|
 | Household survey (self-reported) | Note in methodology; compare with enterprise survey |
-| LFS vs Enterprise wage gap | Report % changes (relative); note discrepancy |
-| CPI reconstructed from YoY/12 | Approximate monthly index; validated against CBE YoY |
+| LFS vs Enterprise wage gap (22–24%) | Report % changes (relative); note discrepancy |
+| CPI reconstructed from YoY/12 | **Approximation** — assumes uniform monthly inflation; larger error during high inflation (2022, 2024). Official CAPMAS monthly index preferred. |
 | Single base quarter | Could implement chain-linking for robustness |
 | Small N in Mining, Real Estate, X | Flag in visualizations; interpret cautiously |
+| Sectoral vs aggregate discrepancy | Composition effects; workforce shifts across sectors |
 
 ---
 
@@ -186,6 +195,7 @@ MIT License — see [LICENSE](LICENSE)
 
 - [Full Project Report](reports/project_report.md)
 - [Data Documentation](data/README.md)
+- [GitHub Pages Dashboard](https://llmohamedll.github.io/Egypt-real-wages-vs-inflation/outputs/egypt_wages_dashboard.html)
 - [CAPMAS Official Statistics](https://www.capmas.gov.eg/)
 - [CBE Economic Research](https://www.cbe.org.eg/en/EconomicResearch/Statistics/Pages/default.aspx)
 - [ILOSTAT - Wage Statistics](https://ilostat.ilo.org/)
