@@ -64,7 +64,8 @@ data/
 ### 1. `capmas_wages_quarterly.xlsx`
 **Derived from**: `raw/ilostat/ilostat_earnings_raw.csv`  
 **Method**: Filter Egypt (ref_area=EGY), indicator=EAR_4QMB_SEX_ECO_CUR_NB_A, 2020–2024, pivot to quarterly  
-**Rows**: 1,332 (20 quarters × 21 ISIC-Rev.4 activities × 3 genders)  
+**Rows**: 1,332 of a possible 1,380 (23 activity labels × 3 genders × 20 quarters);
+48 activity × gender × quarter combinations are absent from the source grid  
 **Columns**:
 - `year` (int): 2020–2024
 - `quarter` (int): 1–4
@@ -73,19 +74,27 @@ data/
 - `avg_monthly_wage_egp` (float): Average monthly wage (EGP)
 
 ### 2. `cbe_cpi_monthly.xlsx`
-**Derived from**: `raw/cbe/cbe_inflation_historical.xlsx`  
+**Derived from**: `raw/cbe/cbe_inflation_historical.xlsx`
+**Built by**: `scripts/build_cpi_index.py` (run `make data` or `python scripts/build_cpi_index.py`)
 **Methodology**:
-1. Parse monthly YoY % from CBE publication
-2. Chain monthly: `CPI_t = CPI_{t-1} × (1 + YoY_t / 12)` starting at 2020-01 = 100
-3. **⚠️ Approximation**: CBE provides annual YoY %, not monthly. Dividing by 12 assumes uniform monthly inflation within each year.
-4. **Error magnitude**: Larger during high-inflation periods (2022, 2024) due to compounding effects.
-5. Rebase: divide all values by 2020 Q1 quarterly average, multiply by 100
-6. Result: `cpi_rebased` column has 2020 Q1 average = 100
+1. Parse the monthly YoY % from the CBE publication. The raw workbook mixes English and French
+   month names, including typos in the 2024 rows (`Jen`, `Mars`, `April`, `july`, `june`), so the
+   parser maps month names explicitly and then asserts that all 60 months appear exactly once.
+2. Chain the index with the exact recurrence `CPI_t = CPI_{t-12} × (1 + YoY_t/100)`.
+3. The first 12 months (2020) have no 12-month anchor in the extract, so they use
+   `CPI_t = CPI_{t-1} × (1 + YoY_t/12)`. Inflation was ~5% then; the induced error is < 0.1 pp.
+4. Rebase: divide by the 2020 Q1 average and multiply by 100.
+5. Validate: the implied 12-month change of the built index is compared with the published YoY.
+   From 2021-01 onward the maximum deviation is **0.0000 pp** (`--check` exits non-zero if not).
 
-**Rows**: 60 (monthly)  
+**Rows**: 60 (monthly)
 **Columns**: `year`, `month`, `cpi_index`, `quarter`, `cpi_rebased`
 
-**Preferred alternative**: Official CAPMAS monthly CPI index levels (published in monthly bulletins). If available, use index_t = index_{t-12} × (1 + YoY_t/100) for exact reconstruction.
+> **Correction (Nov 2026)**: this file previously applied `CPI_t = CPI_{t-1} × (1 + YoY_t/12)` to
+> every month. Treating an annual rate as the current month's growth makes the index lag the true
+> path by about a year, with implied-YoY deviations up to 15 pp. The same version also dropped
+> 2024-06 and 2024-07 and tripled 2024-01 because of the month-label typos. Both defects are
+> fixed; CPI growth 2020 Q1 → 2024 Q4 is +120.0% (was +124.3%).
 
 ### 3. `cbe_cpi_quarterly_rebased.xlsx`
 **Derived from**: `cbe_cpi_monthly.xlsx`  
@@ -119,10 +128,11 @@ data/
 |-------|--------|
 | Wage rows | 1,332 |
 | Quarters | 20 (2020 Q1 – 2024 Q4) |
-| Activities | 21 + "Total" |
+| Activities | 22 sectors + "Total" |
 | Genders | 3 (Male, Female, Total) |
 | Missing wages | 63 (4.7%) — Female in Mining, Real Estate, Extraterritorial, X |
-| CPI coverage | 100% (20/20 quarters) |
+| Absent rows | 48 combinations, mostly Female (31), plus Male (9) and Total (8) |
+| CPI coverage | 100% (20/20 quarters), validated against CBE YoY to 0.0000 pp |
 | Annual avg (Total) 2022 | 3,238 EGP (ILOSTAT) vs 4,284 EGP (CAPMAS bulletin) — **24% lower** |
 | Annual avg (Total) 2023 | 3,888 EGP (ILOSTAT) vs 5,005 EGP (CAPMAS bulletin) — **22% lower** |
 | Annual avg (Total) 2024 | 4,937 EGP (ILOSTAT) vs 6,336 EGP (CAPMAS bulletin) — **22% lower** |
@@ -143,14 +153,16 @@ All data used for non-commercial research/portfolio purposes.
 
 ## Regeneration
 
-To regenerate interim/processed data:
+To regenerate everything:
+
 ```bash
-cd notebooks
-jupyter lab 01_analysis.ipynb
-# Run all cells
+make data        # rebuild the CPI index from the raw CBE YoY workbook
+make analysis    # execute notebooks/01_analysis.ipynb
+make sql         # run the SQL queries
 ```
 
-Outputs written to `../data/interim/`, `../data/processed/`, and `../outputs/`.
+`make data` writes `interim/cbe_cpi_monthly.xlsx` and `interim/cbe_cpi_quarterly_rebased.xlsx`;
+the notebook writes `processed/` and `outputs/`.
 
 ---
 
