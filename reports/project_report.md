@@ -265,7 +265,7 @@ All chart HTML files use the CDN Plotly bundle (~10–20 KB each) to keep the re
    −4.1%.
 4. **2023** — the inflation peak: headline YoY reaches ~38% by September; real wages fall to
    −13.6% cumulative in Q3, and the worst YoY reading (−11.9%) occurs in Q1.
-5. **2024** — disinflation from ~35% toward ~24% YoY, combined with large nominal wage
+5. **2024** — disinflation from ~36% (February 2024) toward ~24% (December 2024), combined with large nominal wage
    adjustments (+30.4% YoY by Q4): real wages bottom in Q1 (−17.5%), then recover for three
    consecutive quarters and turn positive year-on-year in Q3–Q4.
 

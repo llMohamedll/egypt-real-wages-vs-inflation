@@ -33,8 +33,8 @@
 
 **The shape of the story**: real wages were roughly flat through 2020–2022, fell sharply once
 inflation accelerated after the 2022 devaluation, bottomed in **2024 Q1 (−17.5% vs 2020 Q1)**,
-and then recovered as nominal wage growth (+30.4% YoY in 2024 Q4) overtook inflation
-(+24.1% YoY). By 2024 Q4 real wages were growing again year-on-year (**+4.0%**) but remained
+and then recovered as nominal wage growth (+30.4% YoY in 2024 Q4) overtook CPI growth
+(+25.4% YoY). By 2024 Q4 real wages were growing again year-on-year (**+4.0%**) but remained
 **8.5% below** their 2020 Q1 level.
 
 > **Note on wage levels**: ILOSTAT (CAPMAS Labour Force Survey) annual averages run 22–24%
