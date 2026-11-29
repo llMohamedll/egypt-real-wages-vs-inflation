@@ -1,0 +1,18 @@
+metric,value,unit,description
+real_wage_change_2020q1_2024q4,-8.53,%,Cumulative real wage change from 2020 Q1 to 2024 Q4 (economy-wide Total)
+nominal_wage_growth_2020q1_2024q4,101.2,%,Cumulative nominal wage growth from 2020 Q1 to 2024 Q4 (economy-wide Total)
+purchasing_power_gap_2024q4,54.5,%,Percentage of 2024 Q4 nominal wage needed to restore 2020 Q1 purchasing power
+cpi_growth_2020q1_2024q4,120.0,%,CPI index growth from 2020 Q1 to 2024 Q4 (2020 Q1 = 100)
+peak_real_wage_yoy_decline,-11.9,%,Peak year-on-year real wage decline (2023 Q1)
+worst_sector_cumulative,K. Financial and insurance activities (-21.7%),Sector with largest cumulative real wage loss
+best_sector_cumulative,B. Mining and quarrying (26.2%),Sector with largest cumulative real wage gain
+gender_gap_2024q4,18.8,%,Male vs Female real wage gap in 2024 Q4 (Male 2534 vs Female 2132 EGP)
+male_cumulative_change,-9.3,%,Male real wage cumulative change 2020 Q1 to 2024 Q4
+female_cumulative_change,-5.8,%,Female real wage cumulative change 2020 Q1 to 2024 Q4
+real_wage_yoy_2024q3,2.7,%,Real wage YoY growth 2024 Q3 (first positive since 2021)
+real_wage_yoy_2024q4,4.0,%,Real wage YoY growth 2024 Q4
+data_period_start,2020 Q1,,Analysis start period
+data_period_end,2024 Q4,,Analysis end period
+num_quarters,20,,Number of quarters in analysis
+num_sectors,20,,Number of ISIC Rev.4 sectors (plus economy-wide Total)
+num_genders,3,,Number of gender categories (Male, Female, Total)
